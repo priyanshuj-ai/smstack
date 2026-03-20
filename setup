@@ -1,0 +1,84 @@
+#!/usr/bin/env bash
+# smstack setup — installs social media stack skills into Claude Code
+set -e
+
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+SKILLS_DIR="$HOME/.claude/skills"
+SMSTACK_DIR="$HOME/.smstack"
+
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+echo "  smstack — Social Media Stack Setup"
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+echo ""
+
+# 1. Create persistent state directory
+echo "Creating ~/.smstack state directory..."
+mkdir -p "$SMSTACK_DIR"/{profiles,topics,drafts,verified,posts/history,calendar,sessions,logs}
+echo "  ✓ State directory ready"
+
+# 2. Create skills symlinks (one per skill, like gstack)
+echo "Installing skills into Claude Code..."
+mkdir -p "$SKILLS_DIR"
+
+# Keep the parent smstack link (for shared references/bin)
+if [ -L "$SKILLS_DIR/smstack" ]; then
+    rm "$SKILLS_DIR/smstack"
+fi
+ln -s "$SCRIPT_DIR" "$SKILLS_DIR/smstack"
+echo "  ✓ Linked: smstack → $SCRIPT_DIR"
+
+# Register each skill individually
+for skill_dir in "$SCRIPT_DIR"/sm_*/; do
+    skill_name=$(basename "$skill_dir")
+    # Remove existing symlink if present
+    [ -L "$SKILLS_DIR/$skill_name" ] && rm "$SKILLS_DIR/$skill_name"
+    ln -s "smstack/$skill_name" "$SKILLS_DIR/$skill_name"
+    echo "  ✓ Registered: /$skill_name"
+done
+
+# 3. Make bin scripts executable
+chmod +x "$SCRIPT_DIR/bin/"* 2>/dev/null || true
+echo "  ✓ Scripts are executable"
+
+# 4. Initialize config
+if [ ! -f "$SMSTACK_DIR/config" ]; then
+    cat > "$SMSTACK_DIR/config" << 'CONF'
+version=1.0.0
+installed_at=$(date -Iseconds)
+CONF
+    echo "  ✓ Config initialized"
+else
+    echo "  ✓ Config exists (preserved)"
+fi
+
+# 5. Check for existing profile
+if [ -f "$SMSTACK_DIR/profile.json" ]; then
+    echo ""
+    echo "  ℹ  Existing brand profile found — preserved"
+else
+    echo ""
+    echo "  ℹ  No brand profile yet — run /sm_discover to create one"
+fi
+
+echo ""
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+echo "  ✅ smstack installed successfully!"
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+echo ""
+echo "  Available skills:"
+echo "    /sm_discover   — Build your brand profile (start here)"
+echo "    /sm_research   — Find trending topics & angles"
+echo "    /sm_draft      — Generate posts in your voice"
+echo "    /sm_verify     — Fact-check & optimize posts"
+echo "    /sm_calendar   — Plan your content week"
+echo "    /sm_repurpose  — Adapt posts across platforms"
+echo ""
+echo "  Your workflow:"
+echo "    1. /sm_discover  → Build your brand profile (one-time)"
+echo "    2. /sm_research  → Find today's topic"
+echo "    3. /sm_draft     → Write the post"
+echo "    4. /sm_verify    → Fact-check & polish"
+echo "    5. /sm_calendar log → Track what you posted"
+echo ""
+echo "  Data stored in: ~/.smstack/"
+echo ""

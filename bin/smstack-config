@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# smstack-config — simple KV config store for smstack
+# Usage: smstack-config get <key> | smstack-config set <key> <value>
+
+CONFIG_DIR="$HOME/.smstack"
+CONFIG_FILE="$CONFIG_DIR/config"
+
+mkdir -p "$CONFIG_DIR"
+touch "$CONFIG_FILE"
+
+case "$1" in
+  get)
+    grep "^$2=" "$CONFIG_FILE" 2>/dev/null | cut -d'=' -f2-
+    ;;
+  set)
+    # Remove existing key if present, then append new value
+    grep -v "^$2=" "$CONFIG_FILE" > "$CONFIG_FILE.tmp" 2>/dev/null || true
+    echo "$2=$3" >> "$CONFIG_FILE.tmp"
+    mv "$CONFIG_FILE.tmp" "$CONFIG_FILE"
+    echo "$3"
+    ;;
+  list)
+    cat "$CONFIG_FILE" 2>/dev/null
+    ;;
+  *)
+    echo "Usage: smstack-config {get|set|list} [key] [value]"
+    exit 1
+    ;;
+esac

@@ -1,0 +1,13 @@
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor files
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
+
+# smstack user data (never commit personal profiles)
+# These live in ~/.smstack/, not in the repo
