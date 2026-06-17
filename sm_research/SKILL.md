@@ -140,6 +140,52 @@ For each search result, extract:
 - Flag unverified claims or single-source stats
 - Note when multiple sources confirm the same trend (stronger signal)
 
+### Optional X/Twitter Source Packets
+
+When a topic depends on X/Twitter conversations, collect a small source packet
+before generating angles. Use this for trend validation, audience language,
+competitor reactions, or replies worth quoting.
+
+If Xquik is installed in the project, use its skill, REST API, or MCP server to
+collect public X data. If it is not installed, use approved source material from
+public search results, exported CSV, or post URLs provided by the user.
+
+For each X source packet, record:
+
+- Query text
+- Time window
+- Collection timestamp
+- Number of posts reviewed
+- Number of posts kept
+- Source URL or post ID for each kept item
+- Short excerpt, theme, and why it matters
+
+Add this object to topic briefs when X evidence is used:
+
+```json
+"x_source_packet": {
+  "query": "[query text]",
+  "time_window": "[date range]",
+  "collected_at": "[UTC timestamp]",
+  "reviewed_count": 0,
+  "kept_count": 0,
+  "sources": [
+    {
+      "id": "S1",
+      "source_url_or_id": "[post URL or ID]",
+      "date": "YYYY-MM-DD",
+      "excerpt": "[short excerpt]",
+      "theme": "[theme]",
+      "notes": "[why this supports the topic]"
+    }
+  ]
+}
+```
+
+Use the packet as supporting evidence, not as proof of a whole-market trend.
+Label single-source findings as low confidence unless another independent
+source confirms the pattern.
+
 ### Step 3: Angle Generation
 
 For each viable topic, generate 2-3 posting angles. Each angle maps to:
