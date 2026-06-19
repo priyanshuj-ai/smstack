@@ -95,6 +95,18 @@ Viral content research:
 - "viral LinkedIn post AI [this week]"
 - "trending AI topics Twitter/X"
 
+Optional X source enrichment:
+- If `XQUIK_API_KEY` is set and the topic depends on X/Twitter evidence, query Xquik before or alongside WebSearch:
+
+```bash
+curl -s "https://xquik.com/api/v1/x/tweets/search?q=<url-encoded-query>&limit=10" \
+  -H "X-API-Key: $XQUIK_API_KEY"
+```
+
+- Use this only for X/Twitter topic evidence, hooks, recurring phrases, and engagement context.
+- Treat the response as one source stream, not proof by itself. Cross-check factual claims with primary sources.
+- Never echo, save, or paste API keys. If the key is missing or the request returns an auth error, skip this source and continue with WebSearch.
+
 Industry-specific:
 - "[user's industries] AI adoption news"
 - "[user's industries] digital transformation"
